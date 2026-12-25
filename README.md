@@ -19,7 +19,7 @@
 - 评审草稿：评审人填写门槛、评分和意见时同样自动暂存（约 0.7 秒，可手动“暂存”），存在应用数据区的 `reviewer-drafts/`，按 `pack_id + payload_sha256` 绑定；重新打开同一评审包自动恢复，可“清空草稿”。不写主用户数据库或审计，提交生成评审结果后自动删除。
 - 界面不再显示绝对路径；文件默认留在应用数据区，需要交给别人时用“另存为…”明确选择保存位置。
 - AI 辅助（可选，默认关闭）：侧栏“AI 设置”里只需要选模型（DeepSeek、通义千问、Kimi、OpenAI 预设，接口地址自动对应）和填 API Key。API Key 用 XChaCha20-Poly1305 加密后存在应用数据区的 `ai/credential.json`，随机密钥也放同目录的 `vault.key`，启动时自动解锁；这是在同机防直接看见，不是强安全保护。支持“测试连接”。目前只做 PICO 草稿：生成后先展示，点“填入 PICO”才进入表单，不参与评分，调用记录写入 `ai_runs`。
-- 测试：`cargo test -p screener-core`，目前 31 个测试。
+- 测试：`cargo test -p screener-core` 31 个，另有 `cargo test -p structured-topic-screener --lib` 的 4 个便携路径测试。
 
 还没做：含附件的 ZIP 备份、附件上传、跨天后台定时备份（每日备份现在在应用启动时检查）、PICO 以外的其他 AI 任务（文献提取、完整性检查等）。
 
@@ -36,6 +36,21 @@
 `./scripts/run-dev.sh` 会用项目下的 `dev-data/` 当数据目录，不碰你正式的数据。
 
 数据目录默认是 Tauri 的应用数据目录；开发时可以用 `SCREENER_DATA_DIR` 覆盖。数据库是 `app.sqlite`。
+
+### 便携模式
+
+在便携目录（例如 U 盘根目录）放一个 `portable.mode` 文件，并在它旁边建 `data/` 目录。程序启动时会从自身可执行文件位置向上查找 `portable.mode`，找到就使用 `<便携目录>/data/`，不再使用系统 AppData。macOS 的 `.app` 包内可执行文件也能向上找到便携目录；Linux AppImage 会优先使用 `APPIMAGE` 环境变量指向的真实 AppImage 路径。
+
+```text
+Screener/
+  portable.mode
+  data/
+  macOS/结构化选题成熟度筛查.app
+  Windows/结构化选题成熟度筛查.exe
+  Linux/结构化选题成熟度筛查.AppImage
+```
+
+优先级是：`SCREENER_DATA_DIR` 环境变量 → 便携 `portable.mode` 旁的 `data/` → 系统应用数据目录。当前还没有生成三端发布包，等打包后可直接使用这个结构。
 
 ## 目录
 

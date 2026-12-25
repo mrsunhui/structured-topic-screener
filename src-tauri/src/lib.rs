@@ -1,5 +1,7 @@
 //! Tauri 2 command layer for the personal topic screener.
 
+mod portable;
+
 use screener_core::ai as ai_core;
 use screener_core::audit::{AuditRecord, VerifyReport};
 use screener_core::backup::{BackupInfo, BackupListItem, RestoreResult};
@@ -824,10 +826,21 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            let data_dir = std::env::var_os("SCREENER_DATA_DIR")
-                .map(PathBuf::from)
-                .or_else(|| app.path().app_data_dir().ok())
-                .ok_or_else(|| AppError::new("DATA_DIR_ERROR", "无法定位应用数据目录"))?;
+            let env_data = std::env::var_os("SCREENER_DATA_DIR")
+                .filter(|value| !value.is_empty())
+                .map(PathBuf::from);
+            let appimage = std::env::var_os("APPIMAGE")
+                .filter(|value| !value.is_empty())
+                .map(PathBuf::from);
+            let executable = std::env::current_exe().ok();
+            let app_data = app.path().app_data_dir().ok();
+            let data_dir = portable::resolve_data_dir(
+                env_data.as_deref(),
+                executable.as_deref(),
+                appimage.as_deref(),
+                app_data.as_deref(),
+            )
+            .ok_or_else(|| AppError::new("DATA_DIR_ERROR", "无法定位应用数据目录"))?;
             std::fs::create_dir_all(&data_dir)?;
             for sub in ["attachments", "backups", "exports"] {
                 std::fs::create_dir_all(data_dir.join(sub))?;
