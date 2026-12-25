@@ -42,6 +42,8 @@ stages:
           - 'npm install -g @tauri-apps/cli@2.13.1'
           - 'export PATH="$HOME/.cargo/bin:/tmp/node/bin:$PATH"'
           - 'export TAURI_BUNDLER_TOOLS_GITHUB_MIRROR_TEMPLATE="https://gh-proxy.com/https://github.com/<owner>/<repo>/releases/download/<version>/<asset>"'
+          - 'export APPIMAGE_EXTRACT_AND_RUN=1'
+          - 'export NO_STRIP=true'
           - 'timeout 900s npx --yes @tauri-apps/cli@2.13.1 build --bundles appimage --ci'
           - 'mkdir -p release-linux'
           - 'cp target/release/bundle/appimage/*.AppImage "release-linux/结构化选题成熟度筛查-Linux.AppImage"'
