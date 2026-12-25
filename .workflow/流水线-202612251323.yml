@@ -9,26 +9,45 @@ triggers:
 stages:
   - stage:
     name: build
-    displayName: Linux 构建
+    displayName: Linux AppImage 构建
     strategy: naturally
     trigger: auto
     steps:
       - step: build@nodejs
-        name: probe_env
-        displayName: 云端构建环境探针
+        name: build_linux_appimage
+        displayName: 构建 Linux AppImage
         commands:
-          - set -e
-          - echo "=== uname ==="
-          - uname -a
-          - echo "=== os-release ==="
-          - cat /etc/os-release || true
-          - echo "=== user ==="
-          - id
-          - echo "=== cpu ==="
-          - nproc
-          - echo "=== tools ==="
-          - for c in cargo rustc apt-get sudo; do command -v "$c" || true; done
-          - echo "=== webkit 4.1 ==="
-          - apt-cache policy libwebkit2gtk-4.1-dev 2>/dev/null | head -10 || true
-          - pkg-config --modversion webkit2gtk-4.1 2>/dev/null || true
-          - echo "=== done ==="
+          - 'set -e'
+          - 'echo "=== environment ==="'
+          - 'uname -a'
+          - 'id'
+          - 'pwd'
+          - 'export DEBIAN_FRONTEND=noninteractive'
+          - 'apt-get update -qq'
+          - 'apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev patchelf libfuse2 build-essential curl wget file xz-utils ca-certificates >/dev/null'
+          - 'pkg-config --modversion webkit2gtk-4.1'
+          - 'export RUSTUP_DIST_SERVER=https://mirrors.ustc.edu.cn/rust-static'
+          - 'export RUSTUP_UPDATE_ROOT=https://mirrors.ustc.edu.cn/rust-static/rustup'
+          - 'curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable'
+          - '. "$HOME/.cargo/env"'
+          - 'rustc --version'
+          - 'cargo --version'
+          - 'mkdir -p "$HOME/.cargo"'
+          - 'printf "[source.crates-io]\nreplace-with = \"rsproxy-sparse\"\n\n[source.rsproxy-sparse]\nregistry = \"sparse+https://rsproxy.cn/index/\"\n\n[net]\nretry = 5\n" > "$HOME/.cargo/config.toml"'
+          - 'curl -fsSL https://npmmirror.com/mirrors/node/v22.18.0/node-v22.18.0-linux-x64.tar.xz -o /tmp/node.tar.xz'
+          - 'mkdir -p /tmp/node && tar -xJf /tmp/node.tar.xz -C /tmp/node --strip-components=1'
+          - 'export PATH=/tmp/node/bin:$PATH'
+          - 'node --version'
+          - 'npm config set registry https://registry.npmmirror.com'
+          - 'npm install -g @tauri-apps/cli@2.13.1'
+          - 'export PATH="$HOME/.cargo/bin:/tmp/node/bin:$PATH"'
+          - 'npx --yes @tauri-apps/cli@2.13.1 build --bundles appimage --ci'
+          - 'mkdir -p release-linux'
+          - 'cp target/release/bundle/appimage/*.AppImage "release-linux/结构化选题成熟度筛查-Linux.AppImage"'
+          - 'chmod +x "release-linux/结构化选题成熟度筛查-Linux.AppImage"'
+          - 'ls -lh release-linux'
+          - 'echo "=== build done ==="'
+        artifacts:
+          - name: LINUX_APPIMAGE
+            path:
+              - ./release-linux
