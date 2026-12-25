@@ -1,5 +1,7 @@
 //! Tauri 2 command layer for the personal topic screener.
 
+#[allow(dead_code)]
+mod linux_desktop;
 mod portable;
 
 use screener_core::ai as ai_core;
@@ -872,6 +874,12 @@ pub fn run() {
             let appimage = std::env::var_os("APPIMAGE")
                 .filter(|value| !value.is_empty())
                 .map(PathBuf::from);
+            #[cfg(target_os = "linux")]
+            if let Some(image) = appimage.as_deref() {
+                if let Err(err) = linux_desktop::integrate_appimage(image) {
+                    eprintln!("Linux desktop integration skipped: {err}");
+                }
+            }
             let executable = std::env::current_exe().ok();
             let app_data = app.path().app_data_dir().ok();
             let data_dir = portable::resolve_data_dir(

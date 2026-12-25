@@ -54,6 +54,8 @@ Gitee Go 流水线在 `.workflow/流水线-202612251323.yml`。在 Gitee 仓库�
 
 Linux 版从启动起就使用原生窗口标题栏（由 `tauri.linux.conf.json` 覆盖，避免 Wayland 下动态切换 decorations 后标题栏拖动失效）；页面最顶部的 14px 也可拖动窗口。
 
+Ubuntu 上直接双击 AppImage 时，首次启动会向 `~/.local/share/applications/structured-topic-screener.desktop` 写入桌面入口，并把 hicolor 图标装到用户目录；文件管理器里的 AppImage 还会通过 `metadata::custom-icon` 尝试设置应用图标。之后可从 Ubuntu 应用列表搜索「结构化选题成熟度筛查」启动。AppImage 文件名改了或移动到别处，再启动一次即可更新入口。
+
 ### 便携模式
 
 在便携目录（例如 U 盘根目录）放一个 `portable.mode` 文件，并在它旁边建 `data/` 目录。程序启动时会从自身可执行文件位置向上查找 `portable.mode`，找到就使用 `<便携目录>/data/`，不再使用系统 AppData。macOS 的 `.app` 包内可执行文件也能向上找到便携目录；Linux AppImage 会优先使用 `APPIMAGE` 环境变量指向的真实 AppImage 路径。
