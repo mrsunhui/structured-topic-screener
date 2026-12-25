@@ -37,6 +37,15 @@
 
 数据目录默认是 Tauri 的应用数据目录；开发时可以用 `SCREENER_DATA_DIR` 覆盖。数据库是 `app.sqlite`。
 
+### Windows / Linux 自动构建
+
+`.github/workflows/desktop-builds.yml` 会在推送到 `main` 或手动 `workflow_dispatch` 时运行：
+
+- Windows runner 生成便携 exe，artifact 名为 `structured-topic-screener-windows-x64`
+- Ubuntu 22.04 runner 生成 AppImage，artifact 名为 `structured-topic-screener-linux-x64`
+
+从 GitHub Actions 页面下载 artifact，把 `结构化选题成熟度筛查-Windows.exe` 或 `结构化选题成熟度筛查-Linux.AppImage` 放到 U 盘根目录即可。CI 只负责构建，还需要在真实 Windows / Linux 电脑上打开验证一次。
+
 ### 便携模式
 
 在便携目录（例如 U 盘根目录）放一个 `portable.mode` 文件，并在它旁边建 `data/` 目录。程序启动时会从自身可执行文件位置向上查找 `portable.mode`，找到就使用 `<便携目录>/data/`，不再使用系统 AppData。macOS 的 `.app` 包内可执行文件也能向上找到便携目录；Linux AppImage 会优先使用 `APPIMAGE` 环境变量指向的真实 AppImage 路径。

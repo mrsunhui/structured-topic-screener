@@ -1,0 +1,82 @@
+name: Desktop builds (Windows + Linux)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/desktop-builds.yml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "core/**"
+      - "src-tauri/**"
+      - "ui/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-builds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64 portable
+            platform: windows-latest
+            artifact: windows
+            build_args: --no-bundle
+          - name: Linux x64 AppImage
+            platform: ubuntu-22.04
+            artifact: linux
+            build_args: --bundles appimage
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev \
+            librsvg2-dev patchelf libfuse2
+
+      - name: Build
+        run: npx --yes @tauri-apps/cli@2.13.1 build --ci ${{ matrix.build_args }}
+
+      - name: Stage Windows artifact
+        if: matrix.artifact == 'windows'
+        run: |
+          mkdir -p artifact
+          cp target/release/structured-topic-screener.exe "artifact/结构化选题成熟度筛查-Windows.exe"
+
+      - name: Stage Linux artifact
+        if: matrix.artifact == 'linux'
+        run: |
+          mkdir -p artifact
+          appimage="$(ls target/release/bundle/appimage/*.AppImage | head -n 1)"
+          cp "$appimage" "artifact/结构化选题成熟度筛查-Linux.AppImage"
+          chmod +x "artifact/结构化选题成熟度筛查-Linux.AppImage"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: structured-topic-screener-${{ matrix.artifact }}-x64
+          if-no-files-found: error
+          path: artifact/*
