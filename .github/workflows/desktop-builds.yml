@@ -2,6 +2,12 @@ name: Desktop builds (Windows + Linux)
 
 on:
   workflow_dispatch:
+    inputs:
+      include_linux:
+        description: "同时构建 Linux AppImage（默认只构建 Windows）"
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -23,6 +29,8 @@ jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.platform }}
+    # Linux is opt-in via manual dispatch. Push builds only Windows.
+    if: ${{ matrix.artifact == 'windows' || github.event.inputs.include_linux == 'true' }}
     strategy:
       fail-fast: false
       matrix:

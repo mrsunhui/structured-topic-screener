@@ -39,7 +39,7 @@
 
 ### Windows / Linux 自动构建
 
-`.github/workflows/desktop-builds.yml` 会在推送到 `main` 或手动 `workflow_dispatch` 时运行：
+`.github/workflows/desktop-builds.yml` 推送到 `main` 时**默认只构建 Windows**；在 Actions 页面手动 `workflow_dispatch` 时勾选 `include_linux`，才会同时构建 Linux。
 
 - Windows runner 生成便携 exe，artifact 名为 `structured-topic-screener-windows-x64`
 - Ubuntu 22.04 runner 生成 AppImage，artifact 名为 `structured-topic-screener-linux-x64`
