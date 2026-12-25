@@ -1,0 +1,26 @@
+[package]
+name = "structured-topic-screener"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Structured topic maturity screener — personal edition"
+authors = ["Surgical Nursing Topic Screener"]
+
+[lib]
+name = "structured_topic_screener_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri-plugin-dialog = "2"
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.44", features = ["bundled"] }
+screener-core = { path = "../core" }
+
+[features]
+# this feature is used for production builds where `devtools` should be disabled
+default = []

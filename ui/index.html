@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>结构化选题成熟度筛查</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preload" as="image" href="splash.jpg" />
+</head>
+<body data-mode="start">
+  <div id="splash" aria-hidden="true"></div>
+  <div id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><img src="app_icon.png" alt="" /></div>
+        <div>
+          <div class="brand-title">结构化选题成熟度筛查</div>
+          <div class="brand-sub">v0.1</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-btn" data-nav="topics">候选题</button>
+        <button class="nav-btn" data-nav="audit">审计日志</button>
+        <button class="nav-btn" data-nav="ai">AI 设置</button>
+        <button class="nav-btn" data-nav="backup">备份与恢复</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="local-data">
+          <div class="local-data-head"><span class="local-data-dot" aria-hidden="true"></span>本机数据</div>
+          <div class="path-text">保存在应用数据区</div>
+        </div>
+        <button id="switchRoleBtn" class="identity-btn" type="button"><span aria-hidden="true">⇄</span> 切换身份</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow" id="eyebrow">个人选题评审工作台</div>
+          <h1 id="viewTitle">候选题</h1>
+        </div>
+        <button id="newBtn" class="btn primary">＋ 新建候选题</button>
+      </header>
+      <div id="view" class="view" aria-live="polite"></div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
