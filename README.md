@@ -44,15 +44,15 @@
 ```text
 Screener/
   portable.mode
-  START_HERE.html
   data/
-  apps/
-    macOS/结构化选题成熟度筛查.app
-    Windows/结构化选题成熟度筛查.exe
-    Linux/结构化选题成熟度筛查.AppImage
+  结构化选题成熟度筛查.app
 ```
 
-优先级是：`SCREENER_DATA_DIR` 环境变量 → 便携 `portable.mode` 旁的 `data/` → 系统应用数据目录。当前还没有生成三端发布包，等打包后可直接使用这个结构。
+以后加入 Windows/Linux 时也直接放根目录，并加平台后缀，例如
+`结构化选题成熟度筛查-Windows.exe`、`结构化选题成熟度筛查-Linux.AppImage`。
+本地已生成未签名的 macOS 测试包 `dist/Screener-macOS-test/`，Windows/Linux 构建还没做。
+
+优先级是：`SCREENER_DATA_DIR` 环境变量 → 便携 `portable.mode` 旁的 `data/` → 系统应用数据目录。
 
 ## 目录
 
