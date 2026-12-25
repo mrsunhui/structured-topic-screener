@@ -26,23 +26,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.platform }}
+  windows:
+    name: Windows x64 portable
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: npx --yes @tauri-apps/cli@2.13.1 build --ci --no-bundle
+
+      - name: Stage Windows artifact
+        run: |
+          mkdir -p artifact
+          cp target/release/structured-topic-screener.exe "artifact/结构化选题成熟度筛查-Windows.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: structured-topic-screener-windows-x64
+          if-no-files-found: error
+          path: artifact/*
+
+  linux:
+    name: Linux x64 AppImage
     # Linux is opt-in via manual dispatch. Push builds only Windows.
-    if: ${{ matrix.artifact == 'windows' || github.event.inputs.include_linux == 'true' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Windows x64 portable
-            platform: windows-latest
-            artifact: windows
-            build_args: --no-bundle
-          - name: Linux x64 AppImage
-            platform: ubuntu-22.04
-            artifact: linux
-            build_args: --bundles appimage
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_linux == true }}
+    runs-on: ubuntu-22.04
     defaults:
       run:
         shell: bash
@@ -58,7 +77,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Install Linux dependencies
-        if: matrix.platform == 'ubuntu-22.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -67,16 +85,9 @@ jobs:
             librsvg2-dev patchelf libfuse2
 
       - name: Build
-        run: npx --yes @tauri-apps/cli@2.13.1 build --ci ${{ matrix.build_args }}
-
-      - name: Stage Windows artifact
-        if: matrix.artifact == 'windows'
-        run: |
-          mkdir -p artifact
-          cp target/release/structured-topic-screener.exe "artifact/结构化选题成熟度筛查-Windows.exe"
+        run: npx --yes @tauri-apps/cli@2.13.1 build --ci --bundles appimage
 
       - name: Stage Linux artifact
-        if: matrix.artifact == 'linux'
         run: |
           mkdir -p artifact
           appimage="$(ls target/release/bundle/appimage/*.AppImage | head -n 1)"
@@ -85,6 +96,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: structured-topic-screener-${{ matrix.artifact }}-x64
+          name: structured-topic-screener-linux-x64
           if-no-files-found: error
           path: artifact/*
