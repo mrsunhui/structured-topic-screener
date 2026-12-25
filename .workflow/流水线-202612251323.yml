@@ -1,3 +1,7 @@
+# Gitee Go Linux AppImage pipeline.
+# build@nodejs is used only as an Ubuntu 22.04 cloud shell; shell@agent has no cloud host here.
+# GitHub downloads use gh-proxy.com; appimagetool needs LDAI_RUNTIME_FILE or it hangs fetching its runtime.
+# --verbose and a heartbeat keep logs flowing through linuxdeploy's otherwise silent phase.
 version: "1.0"
 name: gitee-linux-build
 displayName: Gitee Go Linux AppImage 构建
@@ -6,6 +10,9 @@ triggers:
     branches:
       precise:
         - main
+    commitMessages:
+      include:
+        - '.*gitee-build.*'
 stages:
   - stage:
     name: build

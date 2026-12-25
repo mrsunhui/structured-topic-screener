@@ -46,6 +46,12 @@
 
 从 GitHub Actions 页面下载 artifact，把 `结构化选题成熟度筛查-Windows.exe` 或 `结构化选题成熟度筛查-Linux.AppImage` 放到 U 盘根目录即可。CI 只负责构建，还需要在真实 Windows / Linux 电脑上打开验证一次。
 
+### Gitee Go Linux 构建
+
+Gitee Go 流水线在 `.workflow/流水线-202612251323.yml`。在 Gitee 仓库的「流水线」页点「运行」，或者提交信息包含 `gitee-build` 并推送到 `main` 时触发。它用 Gitee Go 的 Ubuntu 22.04 云端 runner 构建 Linux AppImage，全程约 22 分钟。
+
+成功后产物暂存为 `LINUX_APPIMAGE`（`artifact_LINUX_APPIMAGE.tar.gz`，7 天内有效），解压后是 `结构化选题成熟度筛查-Linux.AppImage`。Gitee Go 每月有 500 分钟免费额度；这条流水线只做 Linux，Windows 便携 exe 仍需 GitHub Actions 或 Windows 主机。
+
 ### 便携模式
 
 在便携目录（例如 U 盘根目录）放一个 `portable.mode` 文件，并在它旁边建 `data/` 目录。程序启动时会从自身可执行文件位置向上查找 `portable.mode`，找到就使用 `<便携目录>/data/`，不再使用系统 AppData。macOS 的 `.app` 包内可执行文件也能向上找到便携目录；Linux AppImage 会优先使用 `APPIMAGE` 环境变量指向的真实 AppImage 路径。
@@ -59,7 +65,7 @@ Screener/
 
 以后加入 Windows/Linux 时也直接放根目录，并加平台后缀，例如
 `结构化选题成熟度筛查-Windows.exe`、`结构化选题成熟度筛查-Linux.AppImage`。
-本地已生成未签名的 macOS 测试包 `dist/Screener-macOS-test/`，Windows/Linux 构建还没做。
+本地已生成未签名的 macOS 测试包 `dist/Screener-macOS-test/`，Gitee Go 已成功生成 Linux AppImage；Windows 版本还没构建。
 
 优先级是：`SCREENER_DATA_DIR` 环境变量 → 便携 `portable.mode` 旁的 `data/` → 系统应用数据目录。
 
