@@ -27,6 +27,7 @@ pub struct AppState {
     pub ai_key: Mutex<Option<String>>,
     pub window_normal_size: Mutex<Option<(u32, u32)>>,
     pub window_mode_name: Mutex<String>,
+    pub window_center: Mutex<Option<(i32, i32)>>,
 }
 
 fn conn(state: &State<'_, AppState>) -> AppResult<rusqlite::Connection> {
@@ -113,16 +114,50 @@ fn window_mode(
         window.set_resizable(false).map_err(window_error)?;
         set_outer_size(&window, width, height)?;
     }
-    window.center().map_err(window_error)?;
     *current = mode;
     Ok(())
 }
 
+/// Recenter the window after a mode resize has been applied.
+///
+/// We cannot rely on NSWindow.center(): on macOS it deliberately places the
+/// window slightly above the screen's center. The borderless splash, by
+/// contrast, is centered in the window manager itself. Remember that anchor
+/// once and reuse it for every mode so the identity page and main window stay
+/// visually centered in exactly the same way.
 #[tauri::command]
-fn window_chrome(window: tauri::WebviewWindow) -> AppResult<()> {
+fn window_recenter(window: tauri::WebviewWindow, state: State<'_, AppState>) -> AppResult<()> {
+    let center = *state
+        .window_center
+        .lock()
+        .map_err(|_| AppError::new("LOCK_ERROR", "窗口状态不可用"))?;
+    let Some((cx, cy)) = center else {
+        return Ok(());
+    };
+    let size = window.outer_size().map_err(window_error)?;
+    window
+        .set_position(tauri::PhysicalPosition::new(
+            cx - size.width as i32 / 2,
+            cy - size.height as i32 / 2,
+        ))
+        .map_err(window_error)?;
+    Ok(())
+}
+
+#[tauri::command]
+fn window_chrome(window: tauri::WebviewWindow, state: State<'_, AppState>) -> AppResult<()> {
+    // Capture the splash window's center before the titlebar changes its frame.
+    let position = window.outer_position().map_err(window_error)?;
+    let size = window.outer_size().map_err(window_error)?;
+    *state
+        .window_center
+        .lock()
+        .map_err(|_| AppError::new("LOCK_ERROR", "窗口状态不可用"))? = Some((
+        position.x + size.width as i32 / 2,
+        position.y + size.height as i32 / 2,
+    ));
     window.set_decorations(true).map_err(window_error)?;
     set_outer_size(&window, 480.0, 260.0)?;
-    window.center().map_err(window_error)?;
     Ok(())
 }
 
@@ -861,6 +896,7 @@ pub fn run() {
                 ai_key: Mutex::new(initial_ai_key),
                 window_normal_size: Mutex::new(None),
                 window_mode_name: Mutex::new("identity".to_string()),
+                window_center: Mutex::new(None),
             });
             Ok(())
         })
@@ -868,6 +904,7 @@ pub fn run() {
             app_info,
             window_mode,
             window_chrome,
+            window_recenter,
             rubric_default,
             topic_list,
             topic_create,

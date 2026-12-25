@@ -190,13 +190,20 @@ function setNav(name) {
 
 let windowModeName = null;
 
+function afterLayout() {
+  return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+}
+
 function setWindowMode(mode) {
   if (windowModeName === mode) return;
   windowModeName = mode;
-  invoke('window_mode', { mode }).catch((err) => {
-    windowModeName = null;
-    toast(errorText(err), 'error');
-  });
+  invoke('window_mode', { mode })
+    .then(afterLayout)
+    .then(() => invoke('window_recenter'))
+    .catch((err) => {
+      windowModeName = null;
+      toast(errorText(err), 'error');
+    });
 }
 
 function setMode(mode) {
@@ -2164,13 +2171,17 @@ async function boot() {
     app.rubric = await invoke('rubric_default');
     const wait = Math.max(0, SPLASH_MIN_MS - (performance.now() - splashStart));
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-    try { await invoke('window_chrome'); } catch (err) { toast(errorText(err), 'error'); }
+    try {
+      await invoke('window_chrome');
+      await afterLayout();
+      await invoke('window_recenter');
+    } catch (err) { toast(errorText(err), 'error'); }
     showStart();
     hideSplash();
   } catch (err) {
     const wait = Math.max(0, SPLASH_MIN_MS - (performance.now() - splashStart));
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-    try { await invoke('window_chrome'); } catch {}
+    try { await invoke('window_chrome'); await afterLayout(); await invoke('window_recenter'); } catch {}
     view.innerHTML = `<div class="card"><h2>启动失败</h2><div class="form-error">${esc(errorText(err))}</div></div>`;
     hideSplash();
   }
