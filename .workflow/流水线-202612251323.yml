@@ -1,0 +1,8 @@
+version: "1.0"
+name: 流水线-202612251323
+displayName: 流水线-202612251323
+triggers:
+  push:
+    branches:
+      prefix:
+        - ''
