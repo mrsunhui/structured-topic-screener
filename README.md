@@ -52,6 +52,8 @@ Gitee Go 流水线在 `.workflow/流水线-202612251323.yml`。在 Gitee 仓库�
 
 成功后产物暂存为 `LINUX_APPIMAGE`（`artifact_LINUX_APPIMAGE.tar.gz`，7 天内有效），解压后是 `结构化选题成熟度筛查-Linux.AppImage`。Gitee Go 每月有 500 分钟免费额度；这条流水线只做 Linux，Windows 便携 exe 仍需 GitHub Actions 或 Windows 主机。
 
+Linux 版从启动起就使用原生窗口标题栏（由 `tauri.linux.conf.json` 覆盖，避免 Wayland 下动态切换 decorations 后标题栏拖动失效）；页面最顶部的 14px 也可拖动窗口。
+
 ### 便携模式
 
 在便携目录（例如 U 盘根目录）放一个 `portable.mode` 文件，并在它旁边建 `data/` 目录。程序启动时会从自身可执行文件位置向上查找 `portable.mode`，找到就使用 `<便携目录>/data/`，不再使用系统 AppData。macOS 的 `.app` 包内可执行文件也能向上找到便携目录；Linux AppImage 会优先使用 `APPIMAGE` 环境变量指向的真实 AppImage 路径。

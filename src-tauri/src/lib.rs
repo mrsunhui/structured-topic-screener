@@ -156,6 +156,11 @@ fn window_chrome(window: tauri::WebviewWindow, state: State<'_, AppState>) -> Ap
         position.x + size.width as i32 / 2,
         position.y + size.height as i32 / 2,
     ));
+    // Linux starts decorated via tauri.linux.conf.json. Switching decorations on
+    // Wayland after the window is mapped is unreliable (the titlebar can appear
+    // without dragging working), so only do the splash-to-window transition here
+    // on the platforms where it is reliable.
+    #[cfg(not(target_os = "linux"))]
     window.set_decorations(true).map_err(window_error)?;
     set_outer_size(&window, 480.0, 260.0)?;
     Ok(())

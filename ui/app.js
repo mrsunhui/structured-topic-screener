@@ -215,7 +215,7 @@ function setMode(mode) {
 
 function startView() {
   return `
-    <section class="start-screen">
+    <section class="start-screen" data-tauri-drag-region="deep">
       <h1 class="start-title">选择身份</h1>
       <div class="role-choice-row">
         <button class="btn role-choice" data-action="choose-owner">我是选题人</button>

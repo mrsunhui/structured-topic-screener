@@ -8,6 +8,7 @@
   <link rel="preload" as="image" href="splash.jpg" />
 </head>
 <body data-mode="start">
+  <div id="window-drag-strip" data-tauri-drag-region aria-hidden="true" title="拖动窗口"></div>
   <div id="splash" aria-hidden="true"></div>
   <div id="app">
     <aside class="sidebar">
@@ -34,7 +35,7 @@
     </aside>
 
     <main class="main">
-      <header class="topbar">
+      <header class="topbar" data-tauri-drag-region="deep">
         <div>
           <div class="eyebrow" id="eyebrow">个人选题评审工作台</div>
           <h1 id="viewTitle">候选题</h1>

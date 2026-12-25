@@ -26,6 +26,9 @@ button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 
 #app { display: flex; min-height: 100vh; }
+
+/* Thin always-available drag target; Linux/Wayland does not always restore a native titlebar. */
+#window-drag-strip { position: fixed; inset: 0 0 auto 0; height: 14px; z-index: 20; }
 .sidebar {
   width: 228px;
   min-width: 228px;
