@@ -44,10 +44,12 @@
 ```text
 Screener/
   portable.mode
+  START_HERE.html
   data/
-  macOS/结构化选题成熟度筛查.app
-  Windows/结构化选题成熟度筛查.exe
-  Linux/结构化选题成熟度筛查.AppImage
+  apps/
+    macOS/结构化选题成熟度筛查.app
+    Windows/结构化选题成熟度筛查.exe
+    Linux/结构化选题成熟度筛查.AppImage
 ```
 
 优先级是：`SCREENER_DATA_DIR` 环境变量 → 便携 `portable.mode` 旁的 `data/` → 系统应用数据目录。当前还没有生成三端发布包，等打包后可直接使用这个结构。
