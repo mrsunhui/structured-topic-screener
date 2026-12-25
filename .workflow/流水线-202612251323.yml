@@ -4,31 +4,31 @@ displayName: Gitee Go Linux AppImage 构建
 triggers:
   push:
     branches:
-      prefix:
-        - ''
+      precise:
+        - main
 stages:
-  - stage: probe
-    displayName: 检查云端构建环境
+  - stage:
+    name: build
+    displayName: Linux 构建
     strategy: naturally
     trigger: auto
     steps:
-      - step: shell@agent
+      - step: build@nodejs
         name: probe_env
-        displayName: 构建环境探针
-        hostGroupID: gitee-go
-        script: |
-          echo "=== uname ==="
-          uname -a
-          echo "=== os-release ==="
-          cat /etc/os-release || true
-          echo "=== user ==="
-          whoami
-          id
-          echo "=== pwd ==="
-          pwd
-          ls -la
-          echo "=== tools ==="
-          for c in cargo rustc node npm apt-get sudo docker; do command -v "$c" || true; done
-          echo "=== packages ==="
-          pkg-config --modversion webkit2gtk-4.1 2>/dev/null || true
-          echo "=== done ==="
+        displayName: 云端构建环境探针
+        commands:
+          - set -e
+          - echo "=== uname ==="
+          - uname -a
+          - echo "=== os-release ==="
+          - cat /etc/os-release || true
+          - echo "=== user ==="
+          - id
+          - echo "=== cpu ==="
+          - nproc
+          - echo "=== tools ==="
+          - for c in cargo rustc apt-get sudo; do command -v "$c" || true; done
+          - echo "=== webkit 4.1 ==="
+          - apt-cache policy libwebkit2gtk-4.1-dev 2>/dev/null | head -10 || true
+          - pkg-config --modversion webkit2gtk-4.1 2>/dev/null || true
+          - echo "=== done ==="
